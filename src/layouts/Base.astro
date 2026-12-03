@@ -11,7 +11,9 @@ interface Props { title?: string; description?: string; unit?: Unit; }
 const { title, description = `${org.name}: частини, вакансії та анкета для кандидатів.`, unit } = Astro.props;
 const fullTitle = title ? `${title} · ${org.name}` : org.name;
 const prod = import.meta.env.PROD;
-const csp = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'";
+// Лише на демо-збірці з живою Google Таблицею браузер ходить по CSV до Google (docs.google.com перенаправляє на googleusercontent.com).
+const sheetHosts = import.meta.env.PUBLIC_SHEET_CSV_URL ? ' https://docs.google.com https://*.googleusercontent.com' : '';
+const csp = `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'${sheetHosts}; form-action 'self'; base-uri 'self'; object-src 'none'`;
 const nav = [
   ['Частини', '/#units'],
   ['Вакансії', '/#vacancies'],

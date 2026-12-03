@@ -360,7 +360,23 @@ html.menu-open { overflow: hidden; scrollbar-gutter: stable; }
 .vcard:hover::before, .vcard:hover::after, .vcard:focus-within::before, .vcard:focus-within::after { opacity: 1; transform: none; }
 .vcard__title { font: 700 clamp(1rem, 1.25vw, 1.1875rem)/1.25 var(--display); overflow-wrap: break-word; }
 .vcard__unit { font-size: 0.875rem; line-height: 1.35; color: var(--gold-bright); }
-.vcard__desc { color: var(--muted); font-size: 0.9375rem; line-height: 1.5; white-space: pre-line; }
+.vcard__desc {
+  color: var(--muted); font-size: 0.9375rem; line-height: 1.5; white-space: pre-line;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden;
+}
+/* Розгорнута картка не розтягує сусідів у ряду порожнім місцем */
+.vac__list:has(.vcard__desc.is-open) { align-items: start; }
+.vcard__desc.is-open { display: block; -webkit-line-clamp: unset; line-clamp: unset; }
+.vcard__toggle {
+  align-self: flex-start; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 600 0.875rem/1.4 var(--body); color: var(--gold-bright); text-decoration: underline; text-underline-offset: 3px;
+}
+.vcard__toggle:hover { color: var(--gold); }
+.vcard__toggle[hidden] { display: none; }
+.vcard__need {
+  align-self: flex-start; padding: 0.25rem 0.5rem; background: rgb(var(--gold-rgb) / 0.16); color: var(--gold-bright);
+  font: 700 0.6875rem/1.2 var(--display); text-transform: uppercase; letter-spacing: 0.03em;
+}
 .vcard__foot { display: grid; gap: 1rem; margin-top: auto; padding-top: 0.75rem; }
 .vcard__apply { width: 100%; }
 /* Велика емблема частини в картці */

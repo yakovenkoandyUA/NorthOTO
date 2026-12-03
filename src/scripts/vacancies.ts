@@ -1,12 +1,21 @@
 import { withBase } from '../utils/url';
+import { parseVacanciesCsv, type Vacancy } from '../utils/vacancies-csv';
 
-type Vacancy = { id: string; unit: string; title: string; description: string };
 type UnitInfo = { id: string; mark: string; title: string; emblem?: string };
 
 // Скільки карток видно одразу. Якщо їх більше, зʼявляється кнопка «Показати всі».
 const MAX_VISIBLE_CARDS = 8;
 
 async function loadVacancies(): Promise<Vacancy[]> {
+  // Демо без PHP: таблиця, опублікована в Google як CSV, читається прямо з браузера (див. README).
+  const sheetUrl = import.meta.env.PUBLIC_SHEET_CSV_URL;
+  if (sheetUrl) {
+    const res = await fetch(sheetUrl);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const parsed = parseVacanciesCsv(await res.text());
+    if (!parsed) throw new Error('bad sheet');
+    return parsed;
+  }
   if (import.meta.env.DEV || import.meta.env.PUBLIC_DEMO === 'true') {
     // Локально й на демо-сайті PHP немає: показуємо демо-дані. ?state=empty|error перевіряє інші стани.
     const state = new URLSearchParams(location.search).get('state');
@@ -47,6 +56,15 @@ function stateMessage(text: string) {
   return p;
 }
 
+// Довгий опис обрізається рядками; кнопка «Детальніше» з'являється, тільки коли є що розгортати.
+function refreshClamps(root: ParentNode) {
+  root.querySelectorAll<HTMLElement>('.vcard__desc').forEach((desc) => {
+    const toggle = desc.nextElementSibling as HTMLButtonElement | null;
+    if (!toggle?.classList.contains('vcard__toggle')) return;
+    toggle.hidden = !desc.classList.contains('is-open') && desc.scrollHeight <= desc.clientHeight + 1;
+  });
+}
+
 function renderCard(v: Vacancy, index: number, units: UnitInfo[], lockUnit: string) {
   const unit = matchUnit(units, v.unit);
   const node = document.createElement('article');
@@ -72,11 +90,30 @@ function renderCard(v: Vacancy, index: number, units: UnitInfo[], lockUnit: stri
     node.append(where);
   }
 
+  if (v.count > 1) {
+    const need = document.createElement('p');
+    need.className = 'vcard__need';
+    need.textContent = `Потрібно: ${v.count}`;
+    node.append(need);
+  }
+
   if (v.description) {
     const desc = document.createElement('p');
     desc.className = 'vcard__desc';
     desc.textContent = v.description;
     node.append(desc);
+    const toggle = document.createElement('button');
+    toggle.className = 'vcard__toggle';
+    toggle.type = 'button';
+    toggle.textContent = 'Детальніше';
+    toggle.hidden = true; // Показується лише якщо опис не вміщається, див. refreshClamps
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.addEventListener('click', () => {
+      const open = desc.classList.toggle('is-open');
+      toggle.textContent = open ? 'Згорнути' : 'Детальніше';
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    node.append(toggle);
   }
 
   const params = new URLSearchParams({ vacancy: v.title });
@@ -140,7 +177,14 @@ async function init(el: HTMLElement) {
     );
     more.hidden = visible.length >= rows.length;
     more.textContent = `Показати всі (${rows.length})`;
+    refreshClamps(list);
   };
+  let resizeTimer: number | undefined;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => refreshClamps(list), 150);
+  });
+  document.fonts?.ready.then(() => refreshClamps(list));
   more.addEventListener('click', () => {
     expanded = true;
     render();
