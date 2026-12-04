@@ -1,15 +1,35 @@
 ---
 // Секція вакансій: окрема картка на кожен рядок таблиці.
 // Із `lockUnit` (сторінка частини) показує лише вакансії цієї частини.
+// Над списком легкий фільтр: частина (плитки з шевронами, лише на головній) і напрям. Напрям визначається за назвою посади, див. CATEGORIES у vacancies.ts.
 import { withBase } from '../utils/url';
-import { units, type Unit } from '../data/site';
+import { org, units, type Unit } from '../data/site';
 
 interface Props { lockUnit?: Unit; }
 const { lockUnit } = Astro.props;
 const unitMap = units.map(({ id, mark, title, emblem }) => ({ id, mark, title, emblem: emblem && withBase(emblem) }));
+const uid = lockUnit ? `vf-${lockUnit.slug}` : 'vf';
 ---
 <div class="vac" data-vacancies data-lock-unit={lockUnit?.id ?? ''}>
   <script type="application/json" data-units set:html={JSON.stringify(unitMap).replace(/</g, '\\u003c')}></script>
+
+  <div class="vfilter" data-filter hidden>
+    {!lockUnit && (
+      <div class="vfilter__group">
+        <p class="vfilter__label" id="vf-units-label">Частина</p>
+        <div class="vfilter__units" role="group" aria-labelledby="vf-units-label" data-unit-chips data-all-emblem={org.emblem && withBase(org.emblem)}></div>
+      </div>
+    )}
+    <div class="vfilter__group">
+      <p class="vfilter__label" id={`${uid}-dir-label`}>Напрям</p>
+      <div class="vfilter__chips" role="group" aria-labelledby={`${uid}-dir-label`} data-chips></div>
+    </div>
+    <p class="vfilter__status" aria-live="polite">
+      <span data-found></span>
+      <button class="vfilter__reset" type="button" data-reset hidden>Скинути</button>
+    </p>
+  </div>
+
   <div class="vac__list" data-list aria-live="polite" aria-busy="true">
     <p class="vac__state">Завантажуємо вакансії…</p>
   </div>

@@ -195,7 +195,7 @@ html.menu-open { overflow: hidden; scrollbar-gutter: stable; }
 /* Компактна версія плитки зі сторінки: наведення, мітки й стрілка успадковуються */
 .menu__grid {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr;
-  gap: 1px; background: var(--line); border: 1px solid var(--line);
+  gap: 1px; padding: 1px;
 }
 .menu__grid .unit__link {
   min-height: 0; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; gap: 0.45rem 0.75rem;
@@ -276,12 +276,13 @@ html.menu-open { overflow: hidden; scrollbar-gutter: stable; }
 /* Плитки частин: сектори планшета */
 .units {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px; background: var(--line); border: 1px solid var(--line);
+  gap: 1px; padding: 1px;
 }
 .unit { background: var(--ink); }
-/* Остання плитка, що лишилася сама в ряду, тягнеться на всю ширину */
-.units .unit:last-child:nth-child(3n+1), .menu__grid .unit:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
-.units .unit:last-child:nth-child(3n+1) .unit__link { min-height: 0; }
+/* Лінії сітки малює тінь кожної плитки, тож порожні клітинки лишаються кольору сторінки.
+   Остання плитка, що лишилася сама в ряду, стає в центр. */
+.units .unit, .menu__grid .unit { box-shadow: 0 0 0 1px var(--line); }
+.units .unit:last-child:nth-child(3n+1), .menu__grid .unit:last-child:nth-child(3n+1) { grid-column: 2; }
 .unit__link {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto; gap: 1rem 1.5rem;
   height: 100%; min-height: clamp(15rem, 21vw, 19rem); padding: clamp(1.25rem, 2.2vw, 2rem);
@@ -346,6 +347,79 @@ html.menu-open { overflow: hidden; scrollbar-gutter: stable; }
 .unit--draft .unit__name { color: var(--muted); }
 
 /* Вакансії */
+
+/* Легкий фільтр над списком: частина (плитки з шевронами) і напрям (кнопки з іконками) */
+.vfilter { display: grid; gap: 1.25rem; margin-bottom: 1.75rem; }
+.vfilter[hidden] { display: none; }
+.vfilter__group { display: grid; gap: 0.6rem; min-width: 0; }
+.vfilter__label { font: 600 0.6875rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+.vfilter__units { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.vunit {
+  position: relative; flex: 1 1 0; display: grid; justify-items: center; align-content: start; gap: 0.55rem;
+  min-width: 7.25rem; padding: 0.9rem 0.5rem 0.75rem;
+  background: var(--ink); color: var(--bone); border: 1px solid var(--line-soft); cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+}
+/* Кутові мітки, як на плитках частин */
+.vunit::before, .vunit::after {
+  content: ''; position: absolute; width: 12px; height: 12px; opacity: 0; pointer-events: none;
+  transition: opacity 0.2s, transform 0.3s var(--ease);
+}
+.vunit::before { top: 4px; left: 4px; border-top: 2px solid var(--gold); border-left: 2px solid var(--gold); transform: translate(5px, 5px); }
+.vunit::after { right: 4px; bottom: 4px; border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold); transform: translate(-5px, -5px); }
+.vunit:hover:not(:disabled) { background: var(--plate); border-color: var(--line); }
+.vunit[aria-pressed='true'] { background: var(--plate); border-color: var(--gold); }
+.vunit[aria-pressed='true']::before, .vunit[aria-pressed='true']::after { opacity: 1; transform: none; }
+.vunit:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.vunit:disabled { opacity: 0.35; cursor: default; }
+.vunit__pic { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; transition: transform 0.3s var(--ease); }
+.vunit__pic img { width: 3.25rem; height: 3.25rem; object-fit: contain; filter: none; margin: 0; }
+/* Високий шеврон 10 бригади на повну ширину виглядає завеликим поруч із круглими */
+.vunit[data-unit='3082'] .vunit__pic img { width: 55%; }
+.vunit__pic .emblem { --s: 2.6rem; background: var(--gold); color: var(--ink); }
+.vunit:hover:not(:disabled) .vunit__pic { transform: scale(1.08); }
+/* Коли частину вибрано, решта шевронів притихає */
+.vfilter__units:has([aria-pressed='true']:not(:first-child)) .vunit:not([aria-pressed='true']) .vunit__pic { filter: grayscale(0.85) brightness(0.7); }
+.vunit__name { font: 600 0.75rem/1.25 var(--body); text-align: center; text-wrap: balance; }
+.vunit[aria-pressed='true'] .vunit__name { color: var(--gold-bright); }
+.vunit__n {
+  position: absolute; top: 0.4rem; right: 0.4rem; min-width: 1.35rem; padding: 0.2rem 0.3rem;
+  background: var(--plate-2); color: var(--bone); text-align: center;
+}
+.vunit[aria-pressed='true'] .vunit__n { background: var(--gold); color: var(--ink); }
+
+.vfilter__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.vfilter__chip {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 0.9rem 0.5rem 0.75rem;
+  background: transparent; color: var(--bone); border: 1px solid var(--line); cursor: pointer;
+  font: 600 0.875rem/1 var(--body); transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.vfilter__chip svg { flex: none; width: 1.15rem; height: 1.15rem; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.vfilter__chip:hover:not(:disabled) { border-color: var(--gold); }
+.vfilter__chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.vfilter__chip[aria-pressed='true'] { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.vfilter__chip[aria-pressed='true'] svg { stroke: var(--ink); }
+.vfilter__chip:disabled { opacity: 0.35; cursor: default; }
+.vfilter__n { font: 700 0.6875rem/1 var(--display); color: var(--muted); }
+.vfilter__chip[aria-pressed='true'] .vfilter__n { color: var(--ink); }
+.vfilter__status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; font-size: 0.875rem; color: var(--muted); }
+.vfilter__status[hidden] { display: none; }
+.vfilter__reset {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: 600 0.875rem/1.4 var(--body); color: var(--gold-bright); text-decoration: underline; text-underline-offset: 3px;
+}
+.vfilter__reset:hover { color: var(--gold); }
+.vfilter__reset[hidden] { display: none; }
+@media (max-width: 760px) {
+  /* На телефоні плитки частин і кнопки напрямів гортаються вбік, кожна група в один рядок */
+  .vfilter__units, .vfilter__chips {
+    flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--pad) * -1); padding: 2px var(--pad);
+    scrollbar-width: none; scroll-padding-inline: var(--pad);
+  }
+  .vfilter__chip { flex: none; }
+  .vunit { flex: none; width: 6.5rem; min-width: 0; }
+}
 
 .vac__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
 .vcard {
@@ -639,9 +713,7 @@ a.social__item:hover { background: var(--gold); color: var(--ink); transform: tr
 @media (max-width: 1080px) {
   .units { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .units .unit:last-child:nth-child(3n+1) { grid-column: auto; }
-  .units .unit:last-child:nth-child(2n+1) { grid-column: 1 / -1; }
-  .units .unit:last-child:nth-child(3n+1) .unit__link { min-height: clamp(15rem, 21vw, 19rem); }
-  .units .unit:last-child:nth-child(2n+1) .unit__link { min-height: 0; }
+  .units .unit:last-child:nth-child(2n+1) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 0.5px); }
   .apply { grid-template-columns: minmax(0, 1fr); }
   .apply__head { position: static; }
 }
@@ -669,6 +741,7 @@ a.social__item:hover { background: var(--gold); color: var(--ink); transform: tr
 }
 @media (max-width: 540px) {
   .units { grid-template-columns: minmax(0, 1fr); }
+  .units .unit:last-child:nth-child(2n+1) { width: auto; justify-self: stretch; }
   .unit__link { min-height: 0; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 0.75rem 1.25rem; }
   .unit__top { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
   .unit__mark { --em: 4rem; grid-column: 1; grid-row: 2; }

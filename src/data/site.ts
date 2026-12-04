@@ -139,5 +139,4 @@ export const units: Unit[] = [
 export const programs: { title: string; note: string; href: string; image?: string }[] = [
   { title: 'Контракт 18–24', note: 'Для молоді віком від 18 до 24 років', href: '#anketa' },
   { title: 'Переведення з ЗСУ в НГУ', note: 'Зміна місця служби через Армія+', href: '#anketa' },
-  { title: 'Повернення з СЗЧ', note: 'Поновлення на службі', href: '#anketa' },
 ];
