@@ -13,7 +13,7 @@ const networks = (Object.keys(socialIcons) as SocialNetwork[]).filter((n) => n i
 <footer class="footer">
   <div class="footer__main">
     <a class="brand footer__brand" href={withBase('/')}>
-      <span class="emblem emblem--sm" aria-hidden="true"><span>{org.mark}</span></span>
+      <img class="brand__logo" src={withBase(org.emblem)} alt="" width="48" height="48" />
       <span class="footer__org"><span class="footer__name">{org.name}</span><span class="footer__sub">{org.parent}</span></span>
     </a>
 

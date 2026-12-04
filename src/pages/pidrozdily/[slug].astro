@@ -32,7 +32,7 @@ const about = unit.about?.length ? unit.about : placeholderAbout;
         <h1 class="uhero__title">{unit.title}</h1>
       </div>
     </div>
-    <span class="uhero__ghost" aria-hidden="true">{unit.mark}</span>
+    {unit.emblem && <img class="uhero__ghost" src={withBase(unit.emblem)} alt="" aria-hidden="true" />}
   </section>
 
   <section class="section" aria-labelledby="about-title">

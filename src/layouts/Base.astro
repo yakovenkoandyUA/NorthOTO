@@ -39,7 +39,7 @@ const nav = [
 
     <header class="topbar">
       <a class="brand" href={withBase('/')}>
-        <span class="emblem emblem--sm" aria-hidden="true"><span>{org.mark}</span></span>
+        <img class="brand__logo" src={withBase(org.emblem)} alt="" width="48" height="48" />
         <span class="brand__name"><b>{org.name}</b><small>{org.parent}</small></span>
       </a>
       <div class="topbar__actions">
@@ -54,7 +54,7 @@ const nav = [
     <dialog class="menu" id="site-menu" aria-label="Меню сайту" data-menu>
       <div class="topbar topbar--menu">
         <a class="brand" href={withBase('/')}>
-          <span class="emblem emblem--sm" aria-hidden="true"><span>{org.mark}</span></span>
+          <img class="brand__logo" src={withBase(org.emblem)} alt="" width="48" height="48" />
           <span class="brand__name"><b>{org.name}</b><small>{org.parent}</small></span>
         </a>
         <div class="topbar__actions">
